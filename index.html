@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probability Slip Simulator Pro</title>
+<style>
+:root{
+  --bg:#020617;--bg2:#0f172a;--bg3:#1e293b;--border:#334155;
+  --text:#fff;--text2:#cbd5e1;--text3:#94a3b8;
+  --green:#22c55e;--blue:#38bdf8;--red:#ef4444;--purple:#a78bfa;--yellow:#facc15;--orange:#fb923c;
+  --font-size:15px;--card-padding:16px;--border-radius:20px;
+}
+body.light{
+  --bg:#f8fafc;--bg2:#f1f5f9;--bg3:#e2e8f0;--border:#cbd5e1;
+  --text:#020617;--text2:#475569;--text3:#64748b;
+}
+body.high-contrast{
+  --bg:#000;--bg2:#111;--bg3:#222;--border:#fff;
+  --text:#fff;--text2:#fff;--text3:#fff;
+  --green:#00ff00;--blue:#00ffff;--red:#ff0000;--purple:#ff00ff;--yellow:#ffff00;--orange:#ff8800;
+}
+body.large-font{--font-size:19px;--card-padding:22px;--border-radius:24px}
+
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,var(--bg),var(--bg2));color:var(--text);padding:18px;transition:all .3s;min-height:100vh;font-size:var(--font-size)}
+body:not(.user-is-tabbing) button:focus,
+body:not(.user-is-tabbing) input:focus,
+body:not(.user-is-tabbing) select:focus,
+body:not(.user-is-tabbing) textarea:focus{outline:none}
+body.user-is-tabbing button:focus,
+body.user-is-tabbing input:focus,
+body.user-is-tabbing select:focus,
+body.user-is-tabbing textarea:focus{outline:3px solid var(--blue);outline-offset:3px}
+
+.skip-link{position:absolute;top:-100px;left:10px;background:var(--blue);color:#000;padding:10px 15px;border-radius:8px;z-index:1000;font-weight:bold;text-decoration:none;transition:top .2s}
+.skip-link:focus{top:10px}
+
+.app{max-width:1000px;margin:auto}
+.header{text-align:center;margin:18px 0}
+.header h1{font-size:clamp(26px,5vw,34px);margin:0;background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+body.high-contrast .header h1{-webkit-text-fill-color:var(--blue)}
+.header p{color:var(--text2);margin-top:8px}
+
+.a11y-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.a11y-btn{padding:8px 14px;border-radius:20px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer;font-size:12px;transition:.2s;min-height:36px}
+.a11y-btn:hover{background:var(--blue);color:#000;border-color:var(--blue)}
+.a11y-btn.active{background:var(--blue);color:#000}
+
+.glossary-btn{position:fixed;top:20px;right:20px;z-index:100;width:48px;height:48px;border-radius:50%;background:var(--blue);border:none;font-size:22px;font-weight:bold;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,.3);color:#082f49;transition:.2s}
+.glossary-btn:hover{transform:scale(1.1)}
+.glossary-btn:focus{outline:3px solid #fff;outline-offset:3px}
+
+.glossary-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.92);z-index:99;display:none;overflow-y:auto;padding:20px}
+.glossary-overlay.active{display:flex;align-items:flex-start;justify-content:center}
+.glossary-modal{background:var(--bg2);border:1px solid var(--border);border-radius:24px;padding:24px;max-width:800px;width:100%;margin:30px auto;box-shadow:0 25px 60px rgba(0,0,0,.5);position:relative;color:var(--text)}
+.glossary-modal h2{font-size:26px;margin:0 0 8px}
+.glossary-modal .close-btn{position:absolute;top:16px;right:16px;background:var(--red);color:#fff;border:none;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer}
+.glossary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px}
+.glossary-item{background:var(--bg3);border-radius:14px;padding:14px;border-left:4px solid var(--blue)}
+.glossary-item h4{margin:0 0 5px;color:var(--blue);font-size:15px}
+.glossary-item p{margin:0;color:var(--text2);font-size:13px;line-height:1.4}
+.glossary-search{margin-top:14px}
+.glossary-search input{width:100%;padding:12px;border-radius:14px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px}
+
+.panel{background:rgba(15,23,42,.97);border:1px solid var(--border);border-radius:24px;padding:var(--card-padding);box-shadow:0 20px 45px rgba(0,0,0,.35);margin-top:14px}
+body.light .panel{background:#fff}
+
+textarea,input,select{width:100%;padding:13px;margin:8px 0;border-radius:14px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:var(--font-size);font-family:inherit}
+textarea{min-height:140px;resize:vertical}
+select{cursor:pointer}
+
+.buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+button{border:0;border-radius:14px;padding:12px 14px;cursor:pointer;font-weight:bold;font-size:13px;transition:.2s;min-height:42px;color:inherit}
+button:hover{transform:translateY(-2px);filter:brightness(1.15)}
+button:active{transform:translateY(0)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.green{background:#22c55e;color:#052e16}.blue{background:#38bdf8;color:#082f49}.red{background:#ef4444;color:#fff}
+.purple{background:#a78bfa;color:#1e1b4b}.gray{background:#64748b;color:#fff}.yellow{background:#facc15;color:#422006}.orange{background:#fb923c;color:#431407}
+
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--border-radius);padding:var(--card-padding);margin-top:12px;animation:pop .25s ease}
+body.light .card{background:#fff}
+.top{border:2px solid var(--green);box-shadow:0 0 18px rgba(34,197,94,.25)}
+.card-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.name{font-size:17px;font-weight:bold;word-break:break-word}
+.tag{background:var(--bg3);color:var(--text2);padding:5px 10px;border-radius:999px;font-size:11px;white-space:nowrap}
+.percent{font-size:clamp(24px,4vw,32px);font-weight:bold;margin:8px 0 4px}
+.percent.good{color:#22c55e}.percent.medium{color:#facc15}.percent.weak{color:#ef4444}
+.small{color:var(--text3);font-size:13px}
+.bar{height:10px;background:var(--border);border-radius:999px;overflow:hidden;margin:10px 0}
+.fill{height:100%;border-radius:999px;animation:grow .7s ease}
+.fill.good{background:linear-gradient(90deg,#22c55e,#4ade80)}
+.fill.medium{background:linear-gradient(90deg,#facc15,#fbbf24)}
+.fill.weak{background:linear-gradient(90deg,#ef4444,#f87171)}
+
+.slip{background:var(--bg);border:1px solid var(--border);border-radius:22px;padding:var(--card-padding);margin-top:20px}
+body.light .slip{background:#fff}
+.slip-item{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.slip-item-content{flex:1;min-width:0}
+.slip-item-actions{display:flex;gap:6px;flex-shrink:0}
+
+.output{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px;margin-top:12px}
+body.light .output{background:#fff}
+.output h3{margin:5px 0;font-size:17px}.output h4{margin:6px 0 3px;color:var(--blue)}
+.risk-low{color:#22c55e}.risk-med{color:#facc15}.risk-high{color:#ef4444}
+.ev-good{color:#22c55e;font-weight:bold}.ev-bad{color:#ef4444;font-weight:bold}.ev-fair{color:#facc15;font-weight:bold}
+.warning{background:#451a03;border:1px solid #f59e0b;color:#fde68a;padding:10px;border-radius:14px;margin-top:10px;role:alert}
+.info-box{background:#0c1929;border:1px solid var(--blue);color:#bae6fd;padding:10px;border-radius:14px;margin-top:10px}
+.success-box{background:#052e16;border:1px solid var(--green);color:#bbf7d0;padding:10px;border-radius:14px;margin-top:10px}
+.empty{color:var(--text3);text-align:center;padding:16px}
+.note{color:var(--text3);font-size:12px;text-align:center;margin-top:14px}
+
+.charts-section{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
+.chart-container{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px;position:relative}
+.chart-container h3{margin:0 0 10px;font-size:15px;color:var(--text2);text-align:center}
+.chart-container canvas{width:100%;max-height:280px}
+.chart-legend{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:12px}
+.legend-item{display:flex;align-items:center;gap:4px}
+.legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+.tooltip-inline{position:relative;display:inline-block;margin-left:5px}
+.tooltip-trigger{cursor:help;border-bottom:2px dotted var(--blue);color:var(--blue);font-size:16px;font-weight:bold}
+.tooltip-text{visibility:hidden;width:260px;background:var(--bg3);color:var(--text);text-align:left;border-radius:10px;padding:10px;position:absolute;z-index:10;bottom:125%;left:50%;margin-left:-130px;font-size:12px;box-shadow:0 8px 20px rgba(0,0,0,.5);opacity:0;transition:.3s;pointer-events:none}
+.tooltip-inline:hover .tooltip-text,.tooltip-inline:focus-within .tooltip-text{visibility:visible;opacity:1}
+.tooltip-text::after{content:"";position:absolute;top:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--bg3)}
+
+@media(max-width:600px){
+  .buttons{grid-template-columns:1fr 1fr}
+  .header h1{font-size:24px}
+  button{min-height:44px;padding:14px}
+  .charts-section{grid-template-columns:1fr}
+  .a11y-bar{gap:4px}
+  .a11y-btn{padding:6px 10px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes grow{from{width:0}}
+</style>
+</head>
+<body>
+
+<a href="#rawInput" class="skip-link" aria-label="Skip to main content">Skip to calculator</a>
+
+<button class="glossary-btn" onclick="toggleGlossary()" title="Help & Glossary (Ctrl+H)" aria-label="Open glossary and help guide">?</button>
+
+<div class="glossary-overlay" id="glossaryOverlay" onclick="closeGlossaryOutside(event)" role="dialog" aria-modal="true" aria-label="Glossary">
+  <div class="glossary-modal" onclick="event.stopPropagation()">
+    <button class="close-btn" onclick="toggleGlossary()" aria-label="Close glossary">✕</button>
+    <h2>📚 Complete Glossary</h2>
+    <p class="small">Everything you need to know about this probability calculator</p>
+    <div class="glossary-search">
+      <label for="glossarySearch" class="small" style="display:block;margin-bottom:4px">Search glossary:</label>
+      <input type="text" id="glossarySearch" placeholder="🔍 Search glossary..." oninput="filterGlossary()" aria-label="Search glossary terms">
+    </div>
+    <div class="glossary-grid" id="glossaryGrid" role="list" aria-label="Glossary terms"></div>
+  </div>
+</div>
+
+<div class="app">
+  <div class="header">
+    <h1 aria-label="Probability Slip Simulator Pro">🎯 Probability Slip Simulator Pro</h1>
+    <p>Remove vig • Kelly Criterion • Monte Carlo • Charts • Accessible
+      <span class="tooltip-inline">
+        <span class="tooltip-trigger" tabindex="0" role="button" aria-label="What is this tool?">?</span>
+        <span class="tooltip-text" role="tooltip"><b>Professional odds toolkit:</b> Calculates fair probabilities, runs Monte Carlo simulations, provides Kelly Criterion bet sizing, and visualizes data with charts. For education only.</span>
+      </span>
+    </p>
+  </div>
+
+  <nav class="a11y-bar" aria-label="Accessibility options">
+    <span class="small" style="margin-right:8px;align-self:center">A11y:</span>
+    <button class="a11y-btn" onclick="toggleFontSize()" aria-label="Toggle larger text">🔤 Larger Text</button>
+    <button class="a11y-btn" onclick="toggleHighContrast()" aria-label="Toggle high contrast mode">🎨 High Contrast</button>
+    <button class="a11y-btn" onclick="toggleReducedMotion()" aria-label="Toggle reduced motion">⏸ Reduced Motion</button>
+    <button class="a11y-btn" onclick="speakResults()" aria-label="Read results aloud">🔊 Read Aloud</button>
+  </nav>
+
+  <div class="panel">
+    <label for="rawInput" class="small" style="display:block;margin-bottom:4px;font-weight:bold">📝 Paste Raw Odds:</label>
+    <textarea id="rawInput" placeholder="Paste raw text:
+
+Derrick White
+O 11.5
+-102
+U 11.5
+-130
+
+Jaylen Brown Anytime
++145" aria-label="Raw odds input" aria-describedby="rawInputHelp"></textarea>
+    <p id="rawInputHelp" class="small">Paste player name, Over/Under line, and American odds. Each entry needs 3-5 lines.</p>
+
+    <div class="buttons">
+      <button class="green" onclick="processRaw()" aria-label="Calculate probabilities from raw input">⚡ Calculate</button>
+      <button class="purple" onclick="loadSample()" aria-label="Load sample data">📥 Sample</button>
+      <button class="blue" onclick="toggleSound()" aria-label="Toggle sound effects">🔊 Sound <span id="soundStatus">On</span></button>
+      <button class="yellow" onclick="toggleTheme()" aria-label="Toggle dark or light theme">🌓 Theme</button>
+      <button class="orange" onclick="exportToCSV()" aria-label="Export results as CSV file">📊 Export CSV</button>
+      <button class="gray" onclick="copyResults()" aria-label="Copy all results to clipboard">📋 Copy</button>
+      <button class="red" onclick="clearAll()" aria-label="Clear all data and reset">🗑 Clear</button>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <label for="sortMode" class="small" style="display:none">Sort results:</label>
+      <select id="sortMode" onchange="sortAndDisplay()" aria-label="Sort results by" style="flex:1;min-width:160px">
+        <option value="prob">📊 Sort by Probability</option>
+        <option value="confidence">⭐ Sort by Confidence</option>
+        <option value="name">🔤 Sort Alphabetically</option>
+        <option value="edge">📈 Sort by Edge</option>
+      </select>
+      <label for="filterInput" class="small" style="display:none">Filter results:</label>
+      <input type="text" id="filterInput" placeholder="🔍 Filter results..." oninput="debouncedFilter()" aria-label="Filter results by name or type" style="flex:1;min-width:160px">
+    </div>
+
+    <div class="slip" aria-label="Practice betting slip">
+      <h2>🎫 Practice Slip <span id="pickCount" class="small">(0 picks)</span></h2>
+      <div id="slipItems" class="empty" role="list" aria-label="Slip picks">No picks added yet.</div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">
+        <div>
+          <label for="credits" class="small">💵 Credits</label>
+          <input id="credits" type="number" value="100" min="1" aria-label="Pretend credits amount">
+        </div>
+        <div>
+          <label for="actualOdds" class="small">🎯 Actual Odds (optional)</label>
+          <input id="actualOdds" placeholder="ex: +250" aria-label="Actual offered odds for comparison">
+        </div>
+        <div>
+          <label for="kellyFraction" class="small">📐 Kelly Fraction (0-1)</label>
+          <input id="kellyFraction" type="number" value="0.25" min="0" max="1" step="0.05" aria-label="Kelly criterion fraction">
+        </div>
+        <div>
+          <label for="monteCarloSims" class="small">🎲 Monte Carlo Sims</label>
+          <input id="monteCarloSims" type="number" value="10000" min="100" max="100000" step="1000" aria-label="Number of Monte Carlo simulations">
+        </div>
+      </div>
+
+      <div class="buttons">
+        <button class="green" onclick="calculateSlip()" aria-label="Calculate slip probability">📐 Calculate Slip</button>
+        <button class="blue" onclick="copySlip()" aria-label="Copy slip to clipboard">📋 Copy Slip</button>
+        <button class="gray" onclick="undoSlip()" id="undoBtn" disabled aria-label="Undo last action">↩ Undo</button>
+        <button class="gray" onclick="redoSlip()" id="redoBtn" disabled aria-label="Redo last action">↪ Redo</button>
+        <button class="orange" onclick="runMonteCarloFromSlip()" aria-label="Run Monte Carlo simulation on slip">🎲 Monte Carlo</button>
+        <button class="red" onclick="clearSlip()" aria-label="Clear all picks from slip">🗑 Clear Slip</button>
+      </div>
+      <div id="slipOutput" aria-live="polite" aria-label="Slip calculation results"></div>
+    </div>
+
+    <div class="charts-section" aria-label="Probability charts">
+      <div class="chart-container">
+        <h3>📊 Probability by Pick</h3>
+        <canvas id="probBarChart" aria-label="Bar chart showing probability for each pick" role="img"></canvas>
+        <div class="chart-legend" id="probLegend"></div>
+      </div>
+      <div class="chart-container">
+        <h3>🥧 Over vs Under Distribution</h3>
+        <canvas id="pieChart" aria-label="Pie chart showing over and under distribution" role="img"></canvas>
+        <div class="chart-legend" id="pieLegend"></div>
+      </div>
+    </div>
+
+    <h2 class="section-title">📋 Results <span id="resultCount" class="small">(0)</span></h2>
+    <div id="results" aria-live="polite" aria-label="Calculated results"></div>
+    <p class="note">⚠️ For educational purposes only. Does not guarantee outcomes or recommend real bets.</p>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// COMPLETE APPLICATION WITH WORKING CHARTS & ACCESSIBILITY
+// ============================================================
+
+// STATE
+let latestResults = [];
+let filteredResults = [];
+let slip = JSON.parse(localStorage.getItem("savedSlip") || "[]");
+let soundOn = localStorage.getItem("soundOn") !== "false";
+let slipHistory = [];
+let slipHistoryIndex = -1;
+let reducedMotion = false;
+
+// AUDIO SYSTEM
+let audioCtx = null;
+function getAudioContext() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function beep(f = 660, d = 0.1) {
+  if (!soundOn || reducedMotion) return;
+  try { let c = getAudioContext(), o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = f; g.gain.value = 0.05; o.start(); o.stop(c.currentTime + d); } catch (e) {}
+}
+
+// UTILS
+function escapeHtml(t) { if (!t) return ''; let d = document.createElement('div'); d.textContent = String(t); return d.innerHTML; }
+function debounce(f, w) { let t; return function(...a) { clearTimeout(t); t = setTimeout(() => f(...a), w); }; }
+function toProb(odds) { odds = parseFloat(odds); if (isNaN(odds) || odds === 0) return 0; return odds < 0 ? Math.abs(odds) / (Math.abs(odds) + 100) : 100 / (odds + 100); }
+function toAmerican(prob) { if (prob <= 0 || prob >= 1) return "-"; return prob > 0.5 ? Math.round(-(prob / (1 - prob)) * 100) : Math.round(((1 - prob) / prob) * 100); }
+function profitFromOdds(odds, stake) { odds = parseFloat(odds); if (isNaN(odds)) return 0; return odds > 0 ? stake * (odds / 100) : stake * (100 / Math.abs(odds)); }
+function validateOdds(odds) { let n = parseFloat(odds); if (isNaN(n)) return false; if (n > -100 && n < 100 && n !== 0) return false; return true; }
+function kellyCriterion(prob, odds, bankroll, frac = 0.25) { if (prob <= 0 || prob >= 1 || !bankroll) return 0; let d = odds > 0 ? (odds / 100) + 1 : (100 / Math.abs(odds)) + 1; let b = d - 1, q = 1 - prob; let k = (b * prob - q) / b; return Math.max(0, k * frac * bankroll); }
+function strengthClass(prob) { let p = prob * 100; return p >= 57 ? "good" : p >= 52 ? "medium" : "weak"; }
+function strengthLabel(prob) { let p = prob * 100; return p >= 57 ? "Strong" : p >= 52 ? "Medium" : "Close / Low Edge"; }
+function confidenceScore(prob) { return Math.round(prob * 100); }
+
+// ACCESSIBILITY TOGGLES
+function toggleFontSize() {
+  document.body.classList.toggle('large-font');
+  localStorage.setItem('largeFont', document.body.classList.contains('large-font'));
+  document.querySelector('.a11y-btn:nth-child(2)').classList.toggle('active');
+}
+function toggleHighContrast() {
+  document.body.classList.toggle('high-contrast');
+  localStorage.setItem('highContrast', document.body.classList.contains('high-contrast'));
+  document.querySelector('.a11y-btn:nth-child(3)').classList.toggle('active');
+}
+function toggleReducedMotion() {
+  reducedMotion = !reducedMotion;
+  if (reducedMotion) {
+    document.body.style.setProperty('--anim-duration', '0.01ms');
+    document.querySelector('.a11y-btn:nth-child(4)').classList.add('active');
+  } else {
+    document.body.style.removeProperty('--anim-duration');
+    document.querySelector('.a11y-btn:nth-child(4)').classList.remove('active');
+  }
+  localStorage.setItem('reducedMotion', reducedMotion);
+}
+function speakResults() {
+  if (!latestResults.length) { alert("No results to read. Calculate first."); return; }
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    let text = latestResults.slice(0, 5).map(r => `${r.name}. ${r.best} ${r.line}. Probability: ${(r.prob*100).toFixed(1)} percent.`).join(' ');
+    let utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 0.9;
+    window.speechSynthesis.speak(utterance);
+  } else {
+    alert("Text-to-speech not supported in this browser.");
+  }
+}
+
+// KEYBOARD FOCUS TRACKING
+function handleFirstTab(e) {
+  if (e.key === 'Tab') {
+    document.body.classList.add('user-is-tabbing');
+    window.removeEventListener('keydown', handleFirstTab);
+  }
+}
+window.addEventListener('keydown', handleFirstTab);
+
+// GLOSSARY
+const glossaryData = [
+  { icon: "⚡", term: "Calculate Button", desc: "Processes raw text, extracts odds, removes the vig (bookmaker commission), and calculates fair probabilities." },
+  { icon: "📥", term: "Sample Button", desc: "Loads example betting lines for testing without entering real data." },
+  { icon: "🔊", term: "Sound Toggle", desc: "Enables/disables audio feedback beeps. Automatically disabled with reduced motion." },
+  { icon: "🌓", term: "Theme Toggle", desc: "Switches between dark mode and light mode. Preference is saved." },
+  { icon: "📊", term: "Export CSV", desc: "Downloads results as a spreadsheet file for Excel or Google Sheets." },
+  { icon: "📋", term: "Copy Button", desc: "Copies all calculated results to your clipboard." },
+  { icon: "🗑", term: "Clear All", desc: "Resets everything: input text, results, and practice slip." },
+  { icon: "🎫", term: "Practice Slip", desc: "Virtual betting slip. Add picks to build a multi-bet slip." },
+  { icon: "💵", term: "Credits", desc: "Virtual currency for practice calculations." },
+  { icon: "🎯", term: "Actual Odds", desc: "Real sportsbook odds. Compare against fair odds to find value." },
+  { icon: "📐", term: "Kelly Fraction", desc: "Bet sizing control. 0.25 = conservative (recommended). 1.0 = aggressive." },
+  { icon: "🎲", term: "Monte Carlo Sims", desc: "Number of random simulations. More = more accurate. 10,000 recommended." },
+  { icon: "🔤", term: "Larger Text", desc: "Increases font size for better readability." },
+  { icon: "🎨", term: "High Contrast", desc: "Maximum contrast mode for visual accessibility." },
+  { icon: "⏸", term: "Reduced Motion", desc: "Disables animations and sounds for users with motion sensitivity." },
+  { icon: "🔊", term: "Read Aloud", desc: "Uses text-to-speech to read top 5 results aloud." },
+  { icon: "📈", term: "Probability Charts", desc: "Visual bar and pie charts showing probability distribution." }
+];
+
+function toggleGlossary() {
+  document.getElementById('glossaryOverlay').classList.toggle('active');
+  if (document.getElementById('glossaryOverlay').classList.contains('active')) { 
+    renderGlossary(); 
+    beep(520, 0.05);
+    document.getElementById('glossarySearch').focus();
+  }
+}
+function closeGlossaryOutside(e) { if (e.target === document.getElementById('glossaryOverlay')) toggleGlossary(); }
+function renderGlossary(filter = '') {
+  let grid = document.getElementById('glossaryGrid');
+  let items = filter ? glossaryData.filter(i => i.term.toLowerCase().includes(filter.toLowerCase()) || i.desc.toLowerCase().includes(filter.toLowerCase())) : glossaryData;
+  grid.innerHTML = items.length ? items.map(i => `<div class="glossary-item" role="listitem"><h4>${i.icon} ${escapeHtml(i.term)}</h4><p>${escapeHtml(i.desc)}</p></div>`).join('') : '<p class="empty">No matches found.</p>';
+}
+function filterGlossary() { renderGlossary(document.getElementById('glossarySearch').value); }
+
+// TOGGLES
+function toggleSound() { soundOn = !soundOn; localStorage.setItem("soundOn", soundOn); document.getElementById("soundStatus").textContent = soundOn ? "On" : "Off"; if (soundOn) beep(500); }
+function toggleTheme() { document.body.classList.toggle("light"); localStorage.setItem('theme', document.body.classList.contains('light') ? 'light' : 'dark'); }
+
+// ============================================================
+// CHART RENDERING (Working Canvas Charts)
+// ============================================================
+function renderCharts() {
+  renderBarChart();
+  renderPieChart();
+}
+
+function renderBarChart() {
+  const canvas = document.getElementById('probBarChart');
+  if (!canvas || !latestResults.length) {
+    if (canvas) { const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text3'); ctx.font = '14px Arial'; ctx.textAlign = 'center'; ctx.fillText('Calculate odds to see charts', canvas.width/2, canvas.height/2); }
+    document.getElementById('probLegend').innerHTML = '';
+    return;
+  }
+  
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = 280 * dpr;
+  canvas.style.width = rect.width + 'px';
+  canvas.style.height = '280px';
+  ctx.scale(dpr, dpr);
+  
+  const data = latestResults.slice(0, 10);
+  const w = rect.width - 60;
+  const h = 240;
+  const barW = Math.min(60, w / data.length - 10);
+  const maxProb = Math.max(...data.map(d => d.prob));
+  
+  ctx.clearRect(0, 0, rect.width, 280);
+  
+  // Grid lines
+  ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--border');
+  ctx.lineWidth = 0.5;
+  for (let i = 0; i <= 4; i++) {
+    const y = 20 + (h * i / 4);
+    ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(rect.width - 20, y); ctx.stroke();
+    ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text3');
+    ctx.font = '11px Arial'; ctx.textAlign = 'right';
+    ctx.fillText(Math.round(maxProb * 100 * (4-i) / 4) + '%', 35, y + 4);
+  }
+  
+  // Bars
+  data.forEach((d, i) => {
+    const x = 50 + i * (w / data.length);
+    const barH = (d.prob / maxProb) * h;
+    const y = 20 + h - barH;
+    
+    const gradient = ctx.createLinearGradient(x, y, x, 20 + h);
+    if (d.strength === 'good') { gradient.addColorStop(0, '#22c55e'); gradient.addColorStop(1, '#4ade80'); }
+    else if (d.strength === 'medium') { gradient.addColorStop(0, '#facc15'); gradient.addColorStop(1, '#fbbf24'); }
+    else { gradient.addColorStop(0, '#ef4444'); gradient.addColorStop(1, '#f87171'); }
+    
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.roundRect(x, y, barW, barH, [6, 6, 0, 0]);
+    ctx.fill();
+    
+    // Value on top
+    ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text');
+    ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center';
+    ctx.fillText((d.prob * 100).toFixed(1) + '%', x + barW / 2, y - 6);
+    
+    // Name below
+    ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text2');
+    ctx.font = '10px Arial';
+    const name = d.name.length > 10 ? d.name.substring(0, 10) + '...' : d.name;
+    ctx.save();
+    ctx.translate(x + barW / 2, 20 + h + 14);
+    ctx.rotate(-0.5);
+    ctx.fillText(name, 0, 0);
+    ctx.restore();
+  });
+}
+
+function renderPieChart() {
+  const canvas = document.getElementById('pieChart');
+  if (!canvas || !latestResults.length) {
+    if (canvas) { const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text3'); ctx.font = '14px Arial'; ctx.textAlign = 'center'; ctx.fillText('Calculate odds to see charts', canvas.width/2, canvas.height/2); }
+    document.getElementById('pieLegend').innerHTML = '';
+    return;
+  }
+  
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = 280 * dpr;
+  canvas.style.width = rect.width + 'px';
+  canvas.style.height = '280px';
+  ctx.scale(dpr, dpr);
+  
+  const twoSided = latestResults.filter(r => r.type === 'two');
+  if (!twoSided.length) {
+    ctx.clearRect(0, 0, rect.width, 280);
+    ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text3');
+    ctx.font = '14px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('Need Over/Under data for pie chart', rect.width/2, 140);
+    document.getElementById('pieLegend').innerHTML = '';
+    return;
+  }
+  
+  let totalOver = 0, totalUnder = 0;
+  twoSided.forEach(r => { totalOver += parseFloat(r.over); totalUnder += parseFloat(r.under); });
+  
+  ctx.clearRect(0, 0, rect.width, 280);
+  const cx = rect.width / 2, cy = 140, radius = 100;
+  const total = totalOver + totalUnder;
+  
+  // Over slice
+  ctx.beginPath(); ctx.moveTo(cx, cy);
+  ctx.arc(cx, cy, radius, 0, (totalOver / total) * Math.PI * 2);
+  ctx.closePath();
+  const grad1 = ctx.createLinearGradient(cx - 60, cy, cx + 60, cy);
+  grad1.addColorStop(0, '#22c55e'); grad1.addColorStop(1, '#4ade80');
+  ctx.fillStyle = grad1; ctx.fill();
+  
+  // Under slice
+  ctx.beginPath(); ctx.moveTo(cx, cy);
+  ctx.arc(cx, cy, radius, (totalOver / total) * Math.PI * 2, Math.PI * 2);
+  ctx.closePath();
+  const grad2 = ctx.createLinearGradient(cx - 60, cy, cx + 60, cy);
+  grad2.addColorStop(0, '#ef4444'); grad2.addColorStop(1, '#f87171');
+  ctx.fillStyle = grad2; ctx.fill();
+  
+  // Center text
+  ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text');
+  ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center';
+  ctx.fillText(twoSided.length + ' picks', cx, cy);
+  
+  // Legend
+  document.getElementById('pieLegend').innerHTML = `
+    <span class="legend-item"><span class="legend-dot" style="background:#22c55e"></span> Over Avg: ${(totalOver/twoSided.length).toFixed(1)}%</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#ef4444"></span> Under Avg: ${(totalUnder/twoSided.length).toFixed(1)}%</span>`;
+}
+
+// ============================================================
+// PROCESS RAW INPUT
+// ============================================================
+function processRaw() {
+  let lines = document.getElementById("rawInput").value.split("\n").map(x => x.trim()).filter(Boolean);
+  let results = [], i = 0;
+
+  while (i < lines.length) {
+    let name = lines[i];
+    if (i + 4 < lines.length) {
+      let overLine = lines[i + 1], overOdds = lines[i + 2], underLine = lines[i + 3], underOdds = lines[i + 4];
+      if (overLine.toUpperCase().startsWith("O") && underLine.toUpperCase().startsWith("U") && /^[+-]\d+/.test(overOdds) && /^[+-]\d+/.test(underOdds) && validateOdds(overOdds) && validateOdds(underOdds)) {
+        let pO = toProb(overOdds), pU = toProb(underOdds), total = pO + pU;
+        if (total > 0) {
+          let over = pO / total, under = pU / total, bestProb = Math.max(over, under);
+          results.push({ name, line: overLine.replace(/^O\s*/i, "").trim(), over: (over*100).toFixed(2), under: (under*100).toFixed(2), best: over>under?"Over":"Under", prob: bestProb, fairOdds: toAmerican(bestProb), actualOdds: over>under?overOdds:underOdds, confidence: confidenceScore(bestProb), strength: strengthClass(bestProb), label: strengthLabel(bestProb), marketType: "total", type: "two" });
+          i += 5; continue;
+        }
+      }
+    }
+    if (i + 1 < lines.length && /^[+-]\d+/.test(lines[i+1]) && validateOdds(lines[i+1])) {
+      let odds = lines[i+1], prob = toProb(odds);
+      results.push({ name, line:"One-sided", over:"-", under:"-", best:"Implied Only", prob, fairOdds:odds, actualOdds:odds, confidence:confidenceScore(prob), strength:strengthClass(prob), label:"No no-vig available", marketType:"moneyline", type:"single" });
+      i += 2; continue;
+    }
+    i++;
+  }
+
+  latestResults = results;
+  filteredResults = [...results];
+  document.getElementById('filterInput').value = '';
+  sortAndDisplay();
+  renderCharts();
+  saveHistory();
+  beep(660);
+}
+
+// SORT & FILTER
+function sortAndDisplay() {
+  let mode = document.getElementById("sortMode").value;
+  let arr = filteredResults.length ? filteredResults : latestResults;
+  if (mode === "prob") arr.sort((a, b) => b.prob - a.prob);
+  else if (mode === "confidence") arr.sort((a, b) => b.confidence - a.confidence);
+  else if (mode === "name") arr.sort((a, b) => a.name.localeCompare(b.name));
+  else if (mode === "edge") arr.sort((a, b) => { let ea = a.prob - toProb(a.actualOdds||0), eb = b.prob - toProb(b.actualOdds||0); return eb - ea; });
+  displayResults(arr);
+}
+
+function filterResults() {
+  let ft = document.getElementById('filterInput').value.toLowerCase();
+  filteredResults = ft ? latestResults.filter(r => r.name.toLowerCase().includes(ft) || r.best.toLowerCase().includes(ft) || r.line.toLowerCase().includes(ft)) : [...latestResults];
+  sortAndDisplay();
+}
+const debouncedFilter = debounce(filterResults, 300);
+
+// DISPLAY RESULTS
+function displayResults(arr) {
+  let res = document.getElementById("results"), count = document.getElementById("resultCount");
+  res.innerHTML = "";
+  count.textContent = `(${arr.length})`;
+  if (!arr.length) { res.innerHTML = '<div class="empty" role="status">No valid lines found. Paste odds and click Calculate.</div>'; return; }
+
+  arr.forEach((r, i) => {
+    let edge = r.type === "two" ? ((r.prob - toProb(r.actualOdds||0)) * 100) : 0;
+    let edgeHTML = Math.abs(edge) > 0.5 ? `<div class="small" style="color:${edge>0?'#22c55e':'#ef4444'}" aria-label="Edge vs book: ${edge>0?'+':''}${edge.toFixed(2)}%">Edge vs Book: ${edge>0?'+':''}${edge.toFixed(2)}%</div>` : '';
+    
+    res.innerHTML += `
+      <div class="card ${i<3?'top':''}" role="article" aria-label="${escapeHtml(r.name)} - ${escapeHtml(r.best)} - ${(r.prob*100).toFixed(1)}%">
+        <div class="card-head">
+          <div><div class="name">${escapeHtml(r.name)}</div><div class="small">Line: ${escapeHtml(r.line)} · ${escapeHtml(r.marketType)}</div></div>
+          <div class="tag" aria-label="${i<3?'Top '+(i+1):'Result'}">${i<3?'Top '+(i+1):'Result'}</div>
+        </div>
+        <div class="percent ${r.strength}" aria-label="Probability: ${(r.prob*100).toFixed(2)} percent, ${r.label}">${(r.prob*100).toFixed(2)}%</div>
+        <div class="small">Side: <b>${escapeHtml(r.best)}</b> · Fair Odds: ${escapeHtml(String(r.fairOdds))}</div>
+        ${r.type==="two" ? `<div class="small">Over: ${r.over}% | Under: ${r.under}%</div>` : ''}
+        <div class="small">Confidence: <b>${r.confidence}/100</b> · ${r.label}</div>
+        ${edgeHTML}
+        <div class="bar" role="progressbar" aria-valuenow="${Math.round(r.prob*100)}" aria-valuemin="0" aria-valuemax="100" aria-label="${(r.prob*100).toFixed(0)}% probability">
+          <div class="fill ${r.strength}" style="width:${Math.min(r.prob*100,100)}%"></div>
+        </div>
+        <button class="green" onclick="addToSlip(${latestResults.indexOf(r)})" aria-label="Add ${escapeHtml(r.name)} to practice slip">➕ Add to Slip</button>
+      </div>`;
+  });
+}
+
+// SLIP MANAGEMENT
+function saveSlipState() {
+  slipHistory = slipHistory.slice(0, slipHistoryIndex + 1);
+  slipHistory.push(JSON.parse(JSON.stringify(slip)));
+  slipHistoryIndex++;
+  if (slipHistory.length > 50) { slipHistory.shift(); slipHistoryIndex--; }
+  updateUndoRedo();
+}
+function saveSlipToStorage() { localStorage.setItem("savedSlip", JSON.stringify(slip)); }
+function updateUndoRedo() { 
+  document.getElementById('undoBtn').disabled = slipHistoryIndex <= 0; 
+  document.getElementById('redoBtn').disabled = slipHistoryIndex >= slipHistory.length - 1; 
+}
+
+function addToSlip(index) {
+  let pick = latestResults[index];
+  if (!pick) return;
+  if (slip.some(p => p.name === pick.name && p.best === pick.best)) {
+    let w = document.createElement('div'); w.className = 'warning'; w.setAttribute('role', 'alert'); w.textContent = '⚠️ Duplicate pick - correlations may affect true probability.';
+    document.getElementById('slipOutput').prepend(w); setTimeout(() => w.remove(), 4000);
+  }
+  saveSlipState();
+  slip.push({...pick, addedAt: Date.now()});
+  saveSlipToStorage();
+  renderSlip();
+  beep(720);
+}
+
+function renderSlip() {
+  let box = document.getElementById("slipItems");
+  document.getElementById("pickCount").innerText = `(${slip.length} picks)`;
+  if (!slip.length) { box.className = "empty"; box.innerHTML = "No picks added yet."; box.setAttribute('role', 'list'); return; }
+  box.className = "";
+  box.setAttribute('role', 'list');
+  box.innerHTML = slip.map((p, i) => `
+    <div class="slip-item" role="listitem" aria-label="Pick: ${escapeHtml(p.name)} - ${escapeHtml(p.best)} ${escapeHtml(p.line)}">
+      <div class="slip-item-content"><b>${escapeHtml(p.name)}</b><br><span class="small">${escapeHtml(p.best)} ${escapeHtml(p.line)} — ${(p.prob*100).toFixed(2)}%</span></div>
+      <div class="slip-item-actions"><button class="red" onclick="removeSlip(${i})" aria-label="Remove ${escapeHtml(p.name)} from slip">✕</button></div>
+    </div>`).join("");
+  updateUndoRedo();
+}
+
+function removeSlip(i) { saveSlipState(); slip.splice(i, 1); saveSlipToStorage(); renderSlip(); if (slip.length) calculateSlip(); else document.getElementById("slipOutput").innerHTML = ""; }
+function undoSlip() { if (slipHistoryIndex > 0) { slipHistoryIndex--; slip = JSON.parse(JSON.stringify(slipHistory[slipHistoryIndex])); saveSlipToStorage(); renderSlip(); beep(400, 0.05); } updateUndoRedo(); }
+function redoSlip() { if (slipHistoryIndex < slipHistory.length - 1) { slipHistoryIndex++; slip = JSON.parse(JSON.stringify(slipHistory[slipHistoryIndex])); saveSlipToStorage(); renderSlip(); beep(500, 0.05); } updateUndoRedo(); }
+
+// CALCULATE SLIP
+function calculateSlip() {
+  if (!slip.length) { alert("Add at least one pick first."); return; }
+  let combined = slip.reduce((acc, p) => acc * p.prob, 1);
+  let credits = parseFloat(document.getElementById("credits").value) || 0;
+  let kellyFrac = parseFloat(document.getElementById("kellyFraction").value) || 0.25;
+  let fairOdds = toAmerican(combined);
+  let fairProfit = profitFromOdds(fairOdds, credits);
+  let kellyBet = kellyCriterion(combined, fairOdds, credits, kellyFrac);
+  let riskClass = combined >= 0.5 ? "risk-low" : combined >= 0.25 ? "risk-med" : "risk-high";
+  let riskText = combined >= 0.5 ? "Lower Risk" : combined >= 0.25 ? "Medium Risk" : "Higher Risk";
+
+  let actualOdds = document.getElementById("actualOdds").value.trim();
+  let evHTML = "";
+  if (actualOdds && validateOdds(actualOdds)) {
+    let ap = profitFromOdds(actualOdds, credits), bp = toProb(actualOdds), edge = (combined - bp) * 100, ev = (combined * ap) - ((1 - combined) * credits);
+    let ec = ev > 0.01 ? "ev-good" : ev < -0.01 ? "ev-bad" : "ev-fair";
+    evHTML = `<h4>💰 EV Comparison</h4><p>Actual Odds: ${escapeHtml(actualOdds)} | Book Implied: ${(bp*100).toFixed(2)}%</p><p class="${ec}">Edge: ${edge>0?'+':''}${edge.toFixed(2)}% | EV: ${ev>0?'+':''}${ev.toFixed(2)} credits</p><p class="small">${ev>0.01?'📈 Positive EV':ev<-0.01?'📉 Negative EV':'⚖️ Fair EV'}</p>`;
+  } else if (actualOdds) { evHTML = '<div class="warning" role="alert">⚠️ Invalid odds format. Use American odds (+250, -150).</div>'; }
+  else { evHTML = '<p class="small">Enter actual offered odds above to compare EV.</p>'; }
+
+  let kellyHTML = kellyBet > 0 && kellyFrac > 0 ? `<div class="info-box"><h4>📐 Kelly (${(kellyFrac*100)}% Fraction)</h4><p>Recommended bet: <b>${kellyBet.toFixed(2)} credits</b> (${(kellyBet/credits*100).toFixed(1)}% of bankroll)</p></div>` : '';
+  let names = slip.map(p => p.name);
+  let dupes = names.filter((n, i) => names.indexOf(n) !== i);
+  let warnHTML = dupes.length ? '<div class="warning" role="alert">⚠️ Repeated picks detected. May be correlated.</div>' : '';
+
+  document.getElementById("slipOutput").innerHTML = `<div class="output"><h3>📊 Combined: ${(combined*100).toFixed(2)}%</h3><p>Fair Odds: ${fairOdds} | Profit: ${fairProfit.toFixed(2)} credits</p><p class="${riskClass}"><b>${riskText}</b> (${slip.length} pick${slip.length>1?'s':''})</p>${warnHTML}${kellyHTML}${evHTML}</div>`;
+  beep(600);
+}
+
+// MONTE CARLO
+function runMonteCarloSimulation(picks, simCount = 10000) {
+  if (!picks || !picks.length) return null;
+  let wins = 0;
+  for (let i = 0; i < simCount; i++) { if (picks.every(p => Math.random() < p.prob)) wins++; }
+  let simProb = wins / simCount;
+  let zScore = 1.96, stdError = Math.sqrt((simProb * (1 - simProb)) / simCount);
+  return { probability: simProb, lowerBound: Math.max(0, simProb - zScore * stdError), upperBound: Math.min(1, simProb + zScore * stdError), simulations: simCount, wins };
+}
+
+function runMonteCarloFromSlip() {
+  if (!slip.length) { alert("Add picks to your slip first."); return; }
+  let sims = parseInt(document.getElementById("monteCarloSims").value) || 10000;
+  let result = runMonteCarloSimulation(slip, sims);
+  if (result) {
+    document.getElementById("slipOutput").innerHTML += `<div class="info-box" style="margin-top:12px"><h4>🎲 Monte Carlo (${result.simulations.toLocaleString()} sims)</h4><p>Simulated Win Probability: <b>${(result.probability*100).toFixed(2)}%</b></p><p>95% Confidence: ${(result.lowerBound*100).toFixed(2)}% - ${(result.upperBound*100).toFixed(2)}%</p><p class="small">Won ${result.wins.toLocaleString()} trials</p></div>`;
+    beep(800);
+  }
+}
+
+// EXPORT & COPY
+function exportToCSV() {
+  if (!latestResults.length) { alert("No results to export. Calculate first."); return; }
+  let csv = 'Name,Side,Line,Market Type,Probability,Fair Odds,Confidence,Strength\n';
+  latestResults.forEach(r => { csv += `"${r.name}","${r.best}","${r.line}","${r.marketType}","${(r.prob*100).toFixed(2)}%","${r.fairOdds}","${r.confidence}/100","${r.label}"\n`; });
+  let blob = new Blob([csv], { type: 'text/csv' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = `odds-analysis-${new Date().toISOString().split('T')[0]}.csv`; a.click(); URL.revokeObjectURL(url);
+  beep(800);
+}
+function copyResults() {
+  if (!latestResults.length) { alert("No results to copy."); return; }
+  let text = latestResults.map(p => `${p.name} — ${p.best} ${p.line} — ${(p.prob*100).toFixed(2)}% — Fair Odds ${p.fairOdds}`).join("\n");
+  navigator.clipboard.writeText(text).then(() => alert("✅ Results copied!")).catch(() => alert("Copy failed."));
+}
+function copySlip() {
+  if (!slip.length) { alert("No picks to copy."); return; }
+  let text = slip.map(p => `${p.name} — ${p.best} ${p.line} — ${(p.prob*100).toFixed(2)}%`).join("\n");
+  navigator.clipboard.writeText(text).then(() => alert("✅ Slip copied!")).catch(() => alert("Copy failed."));
+}
+
+// CLEAR
+function clearSlip() { if (slip.length) saveSlipState(); slip = []; slipHistory = []; slipHistoryIndex = -1; saveSlipToStorage(); renderSlip(); document.getElementById("slipOutput").innerHTML = ""; beep(220); }
+function clearAll() {
+  document.getElementById("rawInput").value = ""; latestResults = []; filteredResults = []; slip = []; slipHistory = []; slipHistoryIndex = -1;
+  saveSlipToStorage();
+  document.getElementById("results").innerHTML = ""; document.getElementById("slipOutput").innerHTML = "";
+  document.getElementById("actualOdds").value = ""; document.getElementById("filterInput").value = "";
+  document.getElementById("pickCount").textContent = "(0 picks)"; document.getElementById("resultCount").textContent = "(0)";
+  renderSlip(); renderCharts(); beep(220);
+}
+
+// HISTORY
+function saveHistory() {
+  try {
+    let history = JSON.parse(localStorage.getItem('calcHistory') || '[]');
+    history.unshift({ timestamp: new Date().toISOString(), count: latestResults.length, topPick: latestResults[0]?.name || 'N/A' });
+    history = history.slice(0, 50);
+    localStorage.setItem('calcHistory', JSON.stringify(history));
+  } catch (e) {}
+}
+
+// SAMPLE
+function loadSample() { document.getElementById("rawInput").value = "Derrick White\nO 11.5\n-102\nU 11.5\n-130\n\nNeemias Queta\nO 7.5\n-102\nU 7.5\n-130\n\nSam Hauser\nO 6.5\n-102\nU 6.5\n-130\n\nJaylen Brown Anytime\n+145\n\nJayson Tatum\nO 28.5\n-105\nU 28.5\n-115"; beep(500); }
+
+// KEYBOARD SHORTCUTS
+document.addEventListener('keydown', function(e) {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'h') { e.preventDefault(); toggleGlossary(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.target.closest('textarea,input,select')) { e.preventDefault(); undoSlip(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'y' && !e.target.closest('textarea,input,select')) { e.preventDefault(); redoSlip(); }
+  if (e.key === 'Escape') { if (document.getElementById('glossaryOverlay').classList.contains('active')) toggleGlossary(); }
+});
+
+// INITIALIZATION
+function init() {
+  if (localStorage.getItem('theme') === 'light') document.body.classList.add('light');
+  if (localStorage.getItem('soundOn') === 'false') { soundOn = false; document.getElementById('soundStatus').textContent = 'Off'; }
+  if (localStorage.getItem('largeFont') === 'true') { document.body.classList.add('large-font'); document.querySelector('.a11y-btn:nth-child(2)').classList.add('active'); }
+  if (localStorage.getItem('highContrast') === 'true') { document.body.classList.add('high-contrast'); document.querySelector('.a11y-btn:nth-child(3)').classList.add('active'); }
+  if (localStorage.getItem('reducedMotion') === 'true') { reducedMotion = true; document.querySelector('.a11y-btn:nth-child(4)').classList.add('active'); }
+  if (slip.length) slipHistory.push(JSON.parse(JSON.stringify(slip)));
+  renderSlip();
+  renderGlossary();
+  renderCharts();
+  updateUndoRedo();
+}
+
+init();
+console.log('✅ Probability Slip Simulator Pro - Accessible & Complete');
+console.log('📊 Working charts ready');
+console.log('♿ Full accessibility features enabled');
+console.log('💡 Press Ctrl+H for glossary | Esc to close');
+</script>
+</body>
+</html>
